@@ -101,15 +101,15 @@ summary{cursor:pointer}
     var modelo=[$("modelo").value.trim(),$("alm").value,bat?"Batería "+bat+"%":""].filter(Boolean).join(" · ");
     var lines=[];
     if(modelo)lines.push("📱 "+modelo);
-    lines.push("Precio: USD "+usd.toLocaleString("es-AR")+" ("+money(precio)+")");
+    
     if(efe>0){lines.push("Parte en efectivo: "+(efeUsd?"USD "+efeIn.toLocaleString("es-AR"):money(efe)));lines.push("A financiar: "+money(fin))}
-    lines.push("");
+    if(lines.length)lines.push("");
     lines.push("Financiación de Cuotas Sin Interés:");
     var box=$("cuotas");box.innerHTML="";
     plazos.forEach(function(n){
       var total=fin*(1+num("r"+n)/100);
       var cuota=total/n;
-      var txt=n+" cuotas de "+money(cuota)+" (total "+money(total)+")";
+      var txt=n+" cuotas de "+money(cuota);
       lines.push("• "+txt);
       var d=document.createElement("div");d.className="line";
       d.innerHTML='<div><small>Total '+money(total)+'</small><span class="big">'+n+' x '+money(cuota)+'</span></div>';
