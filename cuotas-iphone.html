@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuotas iPhone</title>
+<style>
+:root{--bg:#faf8f5;--card:#fff;--tx:#1d1b19;--mu:#6f6a63;--ln:#e6e0d8;--ac:#e8630a;--on:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161412;--card:#221f1c;--tx:#f3efe9;--mu:#a39c92;--ln:#3a352f;--ac:#ff8a3d;--on:#161412}}
+:root[data-theme="dark"]{--bg:#161412;--card:#221f1c;--tx:#f3efe9;--mu:#a39c92;--ln:#3a352f;--ac:#ff8a3d;--on:#161412}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+label:first-child{margin-top:0}
+input,select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
+select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{font-size:20px;font-weight:700}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}
+.line:first-of-type{border-top:0}
+.line small{display:block;color:var(--mu);font-size:13px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);padding:8px 12px}
+button.main{width:100%;background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700;padding:13px;margin-top:10px}
+pre{white-space:pre-wrap;word-break:break-word;font:15px/1.5 inherit;font-family:inherit;margin:0;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px}
+details{margin-top:10px;color:var(--mu);font-size:14px}
+summary{cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>Cuotas iPhone</h1>
+
+<div class="card">
+  <label for="modelo">Modelo</label>
+  <select id="modelo"></select>
+  <div class="row">
+    <div><label for="alm">Almacenamiento</label><select id="alm"><option value="">Sin dato</option><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>512 GB</option><option>1 TB</option></select></div>
+    <div><label for="bat">Batería (%)</label><input id="bat" type="number" inputmode="numeric" min="0" max="100" placeholder="100"></div>
+  </div>
+  <div class="row">
+    <div><label for="dolar">Valor del dólar ($)</label><input id="dolar" type="number" inputmode="decimal" value="1690"></div>
+    <div><label for="usd">Celular en dólares</label><input id="usd" type="number" inputmode="decimal" value="610"></div>
+  </div>
+  <label for="efe">Parte en efectivo</label>
+  <div class="row" style="grid-template-columns:2fr 1fr">
+    <input id="efe" type="number" inputmode="decimal" value="0" placeholder="0">
+    <select id="efem" aria-label="Moneda del efectivo"><option value="ARS">Pesos</option><option value="USD">Dólares</option></select>
+  </div>
+  <details>
+    <summary>Recargos por cantidad de cuotas</summary>
+    <div class="row" style="margin-top:8px">
+      <div><label for="r3">3 cuotas (%)</label><input id="r3" type="number" inputmode="decimal" step="0.01" value="8.58"></div>
+      <div><label for="r6">6 cuotas (%)</label><input id="r6" type="number" inputmode="decimal" step="0.01" value="15.56"></div>
+      <div><label for="r9">9 cuotas (%)</label><input id="r9" type="number" inputmode="decimal" step="0.01" value="22.93"></div>
+      <div><label for="r12">12 cuotas (%)</label><input id="r12" type="number" inputmode="decimal" step="0.01" value="30.71"></div>
+    </div>
+  </details>
+</div>
+
+<div class="card">
+  <div class="line"><div><small>Precio del celular</small><span class="big" id="precio"></span></div></div>
+  <div class="line"><div><small>A financiar</small><span class="big" id="fin"></span></div></div>
+  <div id="cuotas"></div>
+</div>
+
+<div class="card">
+  <pre id="msg"></pre>
+  <button class="main" id="copiar">Copiar mensaje</button>
+</div>
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var plazos=[3,6,9,12];
+  var ids=["modelo","alm","bat","dolar","usd","efe","efem","r3","r6","r9","r12"];
+  var KEY="cuotas-iphone-v1";
+  (function(){var s=$("modelo"),l=["Sin modelo"];for(var g=11;g<=18;g++){l.push("iPhone "+g,"iPhone "+g+" Pro","iPhone "+g+" Pro Max")}
+    l.forEach(function(t,i){var o=document.createElement("option");o.value=i?t:"";o.textContent=t;s.appendChild(o)})})();
+  function money(n){return "$"+Math.round(n).toLocaleString("es-AR")}
+  function num(id){var v=parseFloat($(id).value);return isNaN(v)?0:v}
+  function save(){try{var o={};ids.forEach(function(i){o[i]=$(i).value});localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+  function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)ids.forEach(function(i){if(o[i]!==undefined)$(i).value=o[i]})}catch(e){}}
+  function copy(text,btn){
+    var done=function(){var t=btn.textContent;btn.textContent="¡Copiado!";setTimeout(function(){btn.textContent=t},1400)};
+    var fallback=function(){var a=document.createElement("textarea");a.value=text;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(e){}document.body.removeChild(a)};
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fallback)}else{fallback()}}catch(e){fallback()}
+  }
+  function render(){
+    var dolar=num("dolar"),usd=num("usd"),efeIn=num("efe"),efeUsd=$("efem").value==="USD",efe=efeUsd?efeIn*dolar:efeIn;
+    var precio=dolar*usd;
+    var fin=Math.max(precio-efe,0);
+    $("precio").textContent=money(precio);
+    $("fin").textContent=money(fin);
+    var bat=$("bat").value.trim();
+    var modelo=[$("modelo").value.trim(),$("alm").value,bat?"Batería "+bat+"%":""].filter(Boolean).join(" · ");
+    var lines=[];
+    if(modelo)lines.push("📱 "+modelo);
+    lines.push("Precio: USD "+usd.toLocaleString("es-AR")+" ("+money(precio)+")");
+    if(efe>0){lines.push("Parte en efectivo: "+(efeUsd?"USD "+efeIn.toLocaleString("es-AR"):money(efe)));lines.push("A financiar: "+money(fin))}
+    lines.push("");
+    lines.push("Financiación de Cuotas Sin Interés:");
+    var box=$("cuotas");box.innerHTML="";
+    plazos.forEach(function(n){
+      var total=fin*(1+num("r"+n)/100);
+      var cuota=total/n;
+      var txt=n+" cuotas de "+money(cuota)+" (total "+money(total)+")";
+      lines.push("• "+txt);
+      var d=document.createElement("div");d.className="line";
+      d.innerHTML='<div><small>Total '+money(total)+'</small><span class="big">'+n+' x '+money(cuota)+'</span></div>';
+      var b=document.createElement("button");b.textContent="Copiar";
+      b.onclick=function(){copy((modelo?modelo+"\n":"")+txt,b)};
+      d.appendChild(b);box.appendChild(d);
+    });
+    $("msg").textContent=lines.join("\n");
+    save();
+  }
+  load();
+  ids.forEach(function(i){$(i).addEventListener("input",render)});
+  $("copiar").onclick=function(){copy($("msg").textContent,$("copiar"))};
+  render();
+})();
+</script>
+</body>
+</html>
