@@ -43,13 +43,13 @@ summary{cursor:pointer}
     <div><label for="bat">Batería (%)</label><input id="bat" type="number" inputmode="numeric" min="0" max="100" placeholder="100"></div>
   </div>
   <div class="row">
-    <div><label for="dolar">Valor del dólar ($)</label><input id="dolar" type="number" inputmode="decimal" value="1690"></div>
-    <div><label for="usd">Celular en dólares</label><input id="usd" type="number" inputmode="decimal" value="610"></div>
+    <div style="grid-column:1/-1"><label for="pc">Precio del celular ($)</label><input id="pc" type="number" inputmode="decimal" value="1030900"></div>
+    
   </div>
-  <label for="efe">Parte en efectivo</label>
-  <div class="row" style="grid-template-columns:2fr 1fr">
+  <label for="efe">Parte en efectivo ($)</label>
+  <div>
     <input id="efe" type="number" inputmode="decimal" value="0" placeholder="0">
-    <select id="efem" aria-label="Moneda del efectivo"><option value="ARS">Pesos</option><option value="USD">Dólares</option></select>
+    
   </div>
   <details>
     <summary>Recargos por cantidad de cuotas</summary>
@@ -78,7 +78,7 @@ summary{cursor:pointer}
 (function(){
   var $=function(id){return document.getElementById(id)};
   var plazos=[3,6,9,12];
-  var ids=["modelo","alm","bat","dolar","usd","efe","efem","r3","r6","r9","r12"];
+  var ids=["modelo","alm","bat","pc","efe","r3","r6","r9","r12"];
   var KEY="cuotas-iphone-v1";
   (function(){var s=$("modelo"),l=["Sin modelo"];for(var g=11;g<=18;g++){l.push("iPhone "+g,"iPhone "+g+" Pro","iPhone "+g+" Pro Max")}
     l.forEach(function(t,i){var o=document.createElement("option");o.value=i?t:"";o.textContent=t;s.appendChild(o)})})();
@@ -92,8 +92,8 @@ summary{cursor:pointer}
     try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fallback)}else{fallback()}}catch(e){fallback()}
   }
   function render(){
-    var dolar=num("dolar"),usd=num("usd"),efeIn=num("efe"),efeUsd=$("efem").value==="USD",efe=efeUsd?efeIn*dolar:efeIn;
-    var precio=dolar*usd;
+    var efe=num("efe");
+    var precio=num("pc");
     var fin=Math.max(precio-efe,0);
     $("precio").textContent=money(precio);
     $("fin").textContent=money(fin);
@@ -102,7 +102,7 @@ summary{cursor:pointer}
     var lines=[];
     if(modelo)lines.push("📱 "+modelo);
     
-    if(efe>0){lines.push("Parte en efectivo: "+(efeUsd?"USD "+efeIn.toLocaleString("es-AR"):money(efe)));lines.push("A financiar: "+money(fin))}
+    if(efe>0){lines.push("Parte en efectivo: "+money(efe));lines.push("A financiar: "+money(fin))}
     if(lines.length)lines.push("");
     lines.push("Financiación de Cuotas Sin Interés:");
     var box=$("cuotas");box.innerHTML="";
